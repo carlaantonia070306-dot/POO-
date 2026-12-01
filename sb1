@@ -1,0 +1,99 @@
+#include <iostream>
+using namespace std;
+
+class Observatie
+{
+	double val;
+	int frecv;
+public:
+	Observatie(double v = 0, int f = 1): val(v), frecv(f > 0 ? f : 1) {}
+	
+	double get_val() { return val; }
+	void set_val(double v) { val = v; }
+	int get_frecv() { return frecv; }
+	void set_frecv(int f) { frecv = f; }
+
+	void citire()
+	{
+		cout << "Valoare: "; cin >> val;
+		cout << "Frecventa: "; cin >> frecv;
+	}
+
+	void afisare()
+	{
+		cout << val << " (frecventa: " << frecv << ")" << endl;
+	}
+};
+
+class Colectivitate
+{
+	Observatie v[100];
+	int n;
+public:
+	Colectivitate() : n(0) {}
+
+	void adauga(Observatie o)
+	{
+		v[n] = o;
+		n++;
+	}
+
+	void afisare()
+	{
+		for (int i = 0; i < n; i++)
+			v[i].afisare();
+	}
+
+	Observatie get_observatie(int i)
+	{
+		return v[i];
+	}
+
+	double medie()
+	{
+		if (n == 0) return 0;
+		double suma_p = 0;
+		int suma_f = 0;
+		for (int i = 0; i < n; i++)
+		{
+			suma_p += v[i].get_val() * v[i].get_frecv();
+			suma_f += v[i].get_frecv();
+		}
+		return suma_p / suma_f;
+	}
+
+	bool esteVida()
+	{
+		return n == 0;
+	}
+};
+
+int main()
+{
+	Colectivitate c;
+
+	if (c.esteVida())
+		cout << "Colectivitatea este vida!" << endl;
+
+	Observatie o1(10, 2);
+	Observatie o2;
+	o2.set_val(8);
+	o2.set_frecv(3);
+
+	Observatie o3;
+	o3.citire();
+
+	c.adauga(o1);
+	c.adauga(o2);
+	c.adauga(o3);
+
+	cout << "\nObservatiile sunt:\n";
+	c.afisare();
+
+	cout << "\nPrima observatie: ";
+	c.get_observatie(0).afisare();
+
+	cout << "Media ponderata: " << c.medie() << endl;
+
+	return 0;
+}
