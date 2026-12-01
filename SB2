@@ -1,0 +1,98 @@
+#include <iostream>
+#include <cmath>
+
+using namespace std;
+
+class Punct
+{
+	double x, y;
+public:
+	Punct(double vx = 0, double vy = 0) : x(vx), y(vy) {}
+
+	double get_x() { return x; }
+	void set_x(double vx) { x = vx; }
+	double get_y() { return y; }
+	void set_y(double vy) { y = vy; }
+
+	void citire()
+	{
+		cout << "x= ";
+		cin >> x;
+		cout << "y= ";
+		cin >> y;
+	}
+
+	void afisare()
+	{
+		cout << "(" << x << "," << y << ")" << endl;
+	}
+
+	double distanta(Punct p)
+	{
+		return sqrt((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y));
+	}
+};
+
+class Poligon
+{
+	Punct v[100];
+	int n;
+public:
+	Poligon() :n(0){}
+
+	void adauga(Punct p)
+	{
+		v[n] = p;
+		n++;
+	}
+
+	void afisare()
+	{
+		for (int i = 0; i < n; i++)
+			v[i].afisare();
+	}
+
+	Punct get_punct(int i)
+	{
+		return v[i];
+	}
+
+	double perimetru()
+	{
+		if (n < 2) return 0;
+		double p = 0;
+		for (int i = 0; i < n - 1; i++)
+		{
+			p = p + v[i].distanta(v[i + 1]);
+		}
+		if (n >= 3)
+			p = p + v[n - 1].distanta(v[0]);
+		return p;
+	}
+};
+
+int main()
+{
+	Poligon pol;
+
+	Punct p1(0, 0);
+
+	Punct p2;
+	p2.set_x(3);
+	p2.set_y(0);
+
+	Punct p3;
+	p3.citire();
+
+	pol.adauga(p1);
+	pol.adauga(p2);
+	pol.adauga(p3);
+
+	cout << "Punctele poligonului sunt: " << endl;
+	pol.afisare();
+
+	cout << "\nPrimul punct: ";
+	pol.get_punct(0).afisare();
+
+	cout << "Perimetrul poligonului: " << pol.perimetru() << endl;
+}
