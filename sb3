@@ -1,0 +1,109 @@
+#include <iostream>
+using namespace std;
+
+class Tranzactie
+{
+	int id, data;
+	string tip;
+	double sum;
+
+public:
+	Tranzactie(int fid = 0, int fdata = 0, string ftip="depunere", double fsum=0): id(fid), data(fdata), tip(ftip), sum(fsum) {}
+
+	int get_id() { return id; }
+	void set_id(int fid) { id = fid; }
+
+	int get_data() { return data; }
+	void set_data(int fdata) { data = fdata; }
+
+	string get_tip() { return tip; }
+	void set_tip(string ftip) { tip = ftip; }
+
+	double get_sum() { return sum; }
+	void set_sum(double fsum) { sum = fsum; }
+
+	void citire()
+	{
+		cout << "id= ";
+		cin >> id;
+
+		cout << "data= ";
+		cin >> data;
+
+		cout << " tip= (depunere/retragere) ";
+		cin >> tip;
+
+		cout << "suma= ";
+		cin >> sum;
+	}
+
+	void afisare()
+	{
+		cout << id << " " << data << " " << tip << " " << sum << endl;
+	}
+};
+
+class Cont
+{
+	string iban, num;
+	double sold;
+	Tranzactie v[100];
+	int n;
+
+public:
+	Cont(string fiban="0", string fnum="Anonim", double fsold=0): iban(fiban), num(fnum), sold(fsold), n(0) {}
+
+	void adauga(Tranzactie t)
+	{
+		v[n] = t;
+		n++;
+	}
+
+	double sold_final()
+	{
+		double s = sold;
+		for (int i = 0; i < n;i++)
+		{
+			if (v[i].get_tip() == "depunere")
+				s = s + v[i].get_sum();
+			if (v[i].get_tip() == "retragere")
+				s = s - v[i].get_sum();
+		}
+		return s;
+	}
+
+	void afisare2()
+	{
+		cout << iban << " " << num << " " << sold_final() << endl;
+	}
+
+	void extras(int data1, int data2)
+	{
+		cout << "extras de cont intre zilele " << data1 << "si" << data2 << endl;
+		for (int i = 0; i < n; i++)
+		{
+			if (v[i].get_data() >= data1 && v[i].get_data() <= data2)
+				v[i].afisare();
+		}
+	}
+};
+
+int main()
+{
+	Tranzactie t1(1, 5, "depunere", 500);
+	Tranzactie t2(2, 12, "extragere", 200);
+	Tranzactie t3;
+	t3.citire();
+
+	Cont c("RO12BTRL0001", "Popescu Ion", 1000);
+	c.adauga(t1);
+	c.adauga(t2);
+	c.adauga(t3);
+
+	cout << "\nDate cont:\n";
+	c.afisare2();
+
+	c.extras(1, 15);
+
+	return 0;
+}
