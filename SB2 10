@@ -1,0 +1,190 @@
+// 1. Setari initiale si biblioteci (cmath pentru sqrt si pow)
+#define _CRT_SECURE_NO_WARNINGS
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+// ==========================================
+// CLASA 1: PUNCT
+// ==========================================
+class Punct
+{
+	// 2. Datele private (abscisa x si ordonata y)
+	double x;
+	double y;
+
+public:
+	// 3. Constructorul (implicit si cu parametri)
+	Punct(double fx = 0, double fy = 0) : x(fx), y(fy) {}
+
+	// 4. Functii de acces get / set
+	double get_x() { return x; }
+	void set_x(double fx) { x = fx; }
+
+	double get_y() { return y; }
+	void set_y(double fy) { y = fy; }
+
+	// 5. Functie care determina lungimea unei laturi (distanta pana la alt punct p)
+	double distanta(Punct p)
+	{
+		return sqrt(pow(p.x - x, 2) + pow(p.y - y, 2));
+	}
+
+	// 6. Operator >> pentru citirea coordonatelor unui punct: cin >> p;
+	friend istream& operator>>(istream& is, Punct& p)
+	{
+		cout << "x = ";
+		is >> p.x;
+		cout << "y = ";
+		is >> p.y;
+		return is;
+	}
+
+	// 7. Operator << pentru afisarea unui punct pe ecran: cout << p;
+	friend ostream& operator<<(ostream& os, Punct& p)
+	{
+		os << "(" << p.x << ", " << p.y << ")" << endl;
+		return os;
+	}
+};
+
+// ==========================================
+// CLASA 2: POLIGON
+// ==========================================
+class Poligon
+{
+	// 8. Datele private (vector dinamic de puncte + numar puncte)
+	Punct* v;
+	int n;
+
+public:
+	// 9. Constructorul implicit (poligon gol)
+	Poligon() : v(NULL), n(0) {}
+
+	// 10. Constructorul de copiere
+	Poligon(const Poligon& pol)
+	{
+		n = pol.n;
+		if (n > 0)
+		{
+			v = new Punct[n];
+			for (int i = 0; i < n; i++)
+				v[i] = pol.v[i];
+		}
+		else
+			v = NULL;
+	}
+
+	// 11. Operator = (atribuire)
+	Poligon& operator=(const Poligon& pol)
+	{
+		if (this != &pol)
+		{
+			delete[] v;
+			n = pol.n;
+			if (n > 0)
+			{
+				v = new Punct[n];
+				for (int i = 0; i < n; i++)
+					v[i] = pol.v[i];
+			}
+			else
+				v = NULL;
+		}
+		return *this;
+	}
+
+	// 12. Destructorul
+	~Poligon()
+	{
+		delete[] v;
+		v = NULL;
+	}
+
+	// 13. Functie get pentru numarul de puncte
+	int get_n() { return n; }
+
+	// 14. Operator << pentru adaugarea unui punct in poligon: pol << p1;
+	Poligon& operator<<(Punct p)
+	{
+		Punct* temp = new Punct[n + 1];
+		for (int i = 0; i < n; i++)
+			temp[i] = v[i];
+		temp[n] = p;
+		delete[] v;
+		v = temp;
+		n++;
+		return *this;
+	}
+
+	// 15. Operator << pentru afisarea tuturor punctelor poligonului: cout << pol;
+	friend ostream& operator<<(ostream& os, Poligon& pol)
+	{
+		for (int i = 0; i < pol.n; i++)
+			os << pol.v[i];
+		return os;
+	}
+
+	// 16. Operator [] pentru acces la un anumit punct al poligonului: pol[0]
+	Punct& operator[](int i)
+	{
+		if (i >= 0 && i < n)
+			return v[i];
+		return v[0];
+	}
+
+	// 17. Operator cast la double pentru perimetrul poligonului: (double)pol
+	operator double()
+	{
+		if (n < 2) return 0; // Un punct sau 0 puncte nu au laturi
+		double perimetru = 0;
+
+		// Adunam laturile dintre punctele consecutive: v[0]-v[1], v[1]-v[2], ...
+		for (int i = 0; i < n - 1; i++)
+			perimetru = perimetru + v[i].distanta(v[i + 1]);
+
+		// Inchidem poligonul: adunam latura dintre ultimul punct si primul punct
+		perimetru = perimetru + v[n - 1].distanta(v[0]);
+
+		return perimetru;
+	}
+};
+
+// ==========================================
+// PROGRAMUL PRINCIPAL (TESTAREA)
+// ==========================================
+int main()
+{
+	Poligon pol;
+
+	// 18. Testam constructorii si functiile get / set
+	Punct p1(0, 0);
+	Punct p2(0, 3);
+	Punct p3;
+	p3.set_x(4);
+	p3.set_y(0);
+	cout << "p3 are coordonatele: x = " << p3.get_x() << ", y = " << p3.get_y() << endl;
+
+	// 19. Testam functia pentru lungimea unei laturi
+	cout << "Lungimea laturii p1-p2 este: " << p1.distanta(p2) << endl;
+
+	// 20. Testam operatorul >> (citire de la tastatura)
+	Punct p4;
+	cin >> p4;
+
+	// 21. Testam operatorul << (adaugare puncte in poligon)
+	pol << p1 << p2 << p3 << p4;
+
+	// 22. Testam operatorul << (afisarea intregului poligon)
+	cout << "\nPunctele poligonului:\n";
+	cout << pol;
+
+	// 23. Testam operatorul [] (acces la un punct)
+	cout << "\nPrimul punct (pol[0]): " << pol[0];
+
+	// 24. Testam cast-ul la double (calculul perimetrului)
+	double perimetru = (double)pol;
+	cout << "Perimetrul poligonului este: " << perimetru << endl;
+
+	return 0;
+}
