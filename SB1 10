@@ -1,0 +1,183 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <iostream>
+using namespace std;
+
+class Observatie
+{
+	double val;
+	int fr;
+
+public:
+	// Constructor implicit si cu parametri (stilul profesorului cu f...)
+	Observatie(double fval = 0, int ffr = 0) : val(fval), fr(ffr > 0 ? ffr : 0) {}
+
+	// Functii get / set
+	double get_val() { return val; }
+	void set_val(double fval) { val = fval; }
+
+	int get_fr() { return fr; }
+	void set_fr(int ffr) { fr = (ffr > 0 ? ffr : 0); }
+
+	// Supraincarcare >> pentru citire de la tastatura
+	friend istream& operator>>(istream& is, Observatie& o)
+	{
+		cout << "valoare = ";
+		is >> o.val;
+		cout << "frecventa = ";
+		is >> o.fr;
+		if (o.fr < 0) o.fr = 0;
+		return is;
+	}
+
+	// Supraincarcare << pentru afisare pe ecran
+	friend ostream& operator<<(ostream& os, Observatie& o)
+	{
+		os << o.val << " " << o.fr << endl;
+		return os;
+	}
+};
+
+class Colectivitate
+{
+	Observatie* v;
+	int n;
+
+public:
+	// Constructor implicit
+	Colectivitate() : v(NULL), n(0) {}
+
+	// Constructor de copiere
+	Colectivitate(const Colectivitate& c)
+	{
+		n = c.n;
+		if (n > 0)
+		{
+			v = new Observatie[n];
+			for (int i = 0; i < n; i++)
+				v[i] = c.v[i];
+		}
+		else
+			v = NULL;
+	}
+
+	// Operator = (atribuire)
+	Colectivitate& operator=(const Colectivitate& c)
+	{
+		if (this != &c)
+		{
+			delete[] v;
+			n = c.n;
+			if (n > 0)
+			{
+				v = new Observatie[n];
+				for (int i = 0; i < n; i++)
+					v[i] = c.v[i];
+			}
+			else
+				v = NULL;
+		}
+		return *this;
+	}
+
+	// Destructor
+	~Colectivitate()
+	{
+		delete[] v;
+		v = NULL;
+	}
+
+	// Get / Set
+	int get_n() { return n; }
+
+	// 1. << pentru adaugare observatie la colectivitate: c << o1;
+	Colectivitate& operator<<(Observatie o)
+	{
+		Observatie* temp = new Observatie[n + 1];
+		for (int i = 0; i < n; i++)
+			temp[i] = v[i];
+		temp[n] = o;
+		delete[] v;
+		v = temp;
+		n++;
+		return *this;
+	}
+
+	// 2. << pentru afisare colectivitate pe ecran: cout << c;
+	friend ostream& operator<<(ostream& os, Colectivitate& c)
+	{
+		for (int i = 0; i < c.n; i++)
+			os << c.v[i];
+		return os;
+	}
+
+	// 3. [] pentru acces la o anumita observatie: c[0]
+	Observatie& operator[](int i)
+	{
+		if (i >= 0 && i < n)
+			return v[i];
+		return v[0];
+	}
+
+	// 4. Cast la double pentru media aritmetica ponderata: (double)c
+	operator double()
+	{
+		if (n == 0) return 0;
+		double suma_p = 0;
+		int suma_f = 0;
+		for (int i = 0; i < n; i++)
+		{
+			suma_p = suma_p + v[i].get_val() * v[i].get_fr();
+			suma_f = suma_f + v[i].get_fr();
+		}
+		if (suma_f == 0) return 0;
+		return suma_p / suma_f;
+	}
+
+	// 5. ! pentru a verifica daca colectivitatea este vida: if (!c)
+	bool operator!()
+	{
+		return n == 0;
+	}
+};
+
+int main()
+{
+	Colectivitate c;
+
+	// Testam operatorul ! (cand e vida)
+	if (!c)
+		cout << "Colectivitatea este vida!" << endl;
+
+	// Testam constructorii si get/set
+	Observatie o1(10, 2);
+	Observatie o2;
+	o2.set_val(8);
+	o2.set_fr(3);
+	cout << "o2 are valoarea: " << o2.get_val() << " si frecventa: " << o2.get_fr() << endl;
+
+	// Testam operatorul >> (citire)
+	Observatie o3;
+	cin >> o3;
+
+	// Testam operatorul << (adaugare in colectivitate)
+	c << o1 << o2 << o3;
+
+	// Testam operatorul ! (cand nu mai e vida)
+	if (!c)
+		cout << "Colectivitatea este vida!" << endl;
+	else
+		cout << "Colectivitatea NU este vida!" << endl;
+
+	// Testam operatorul << (afisare colectivitate)
+	cout << "\nObservatiile din colectivitate:\n";
+	cout << c;
+
+	// Testam operatorul []
+	cout << "\nPrima observatie (c[0]): " << c[0];
+
+	// Testam cast la double (media ponderata)
+	double media = (double)c;
+	cout << "Media aritmetica ponderata: " << media << endl;
+
+	return 0;
+}
